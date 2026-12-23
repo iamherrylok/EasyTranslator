@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "EasyTranslator",
+  "version": "0.1.0",
+  "description": "极简双语对照网页翻译扩展，使用 ChatGPT Pro OAuth 驱动",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "EasyTranslator",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [
+    "storage",
+    "activeTab",
+    "tabs",
+    "webNavigation",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://auth.openai.com/*",
+    "https://api.openai.com/*"
+  ],
+  "commands": {
+    "toggle-translate": {
+      "suggested_key": {
+        "default": "Alt+T",
+        "mac": "Alt+T"
+      },
+      "description": "切换当前网页双语翻译 / 恢复原文"
+    }
+  }
+}

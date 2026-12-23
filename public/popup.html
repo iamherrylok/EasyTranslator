@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EasyTranslator</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div id="app" class="popup">
+      <!-- Top Header (44px) -->
+      <header class="header">
+        <div class="brand">
+          <svg class="logo-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect class="logo-bg" x="2" y="2" width="20" height="20" rx="6" />
+            <path
+              class="logo-primary"
+              d="M7.5 8.5H13.5M10.5 7V8.5M12.5 8.5C11.9 11.2 10.1 13.5 7.5 14.8M9 11.2C9.8 12.6 11.1 13.9 12.8 14.8"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              class="logo-secondary"
+              d="M13.5 16.5L15.8 11L18.1 16.5M14.3 14.8H17.3"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="brand-name">EasyTranslator</span>
+        </div>
+
+        <button id="status-pill" class="status-pill" type="button" title="点击管理账号状态">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status-text">未登录</span>
+        </button>
+      </header>
+
+      <div class="divider"></div>
+
+      <!-- Signed-out View (01 · 未登录) -->
+      <section id="view-auth" class="view-auth hidden">
+        <div class="auth-body">
+          <svg class="logo-svg logo-lg" width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect class="logo-bg" x="2" y="2" width="20" height="20" rx="6" />
+            <path
+              class="logo-primary"
+              d="M7.5 8.5H13.5M10.5 7V8.5M12.5 8.5C11.9 11.2 10.1 13.5 7.5 14.8M9 11.2C9.8 12.6 11.1 13.9 12.8 14.8"
+              stroke-width="1.55"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              class="logo-secondary"
+              d="M13.5 16.5L15.8 11L18.1 16.5M14.3 14.8H17.3"
+              stroke-width="1.45"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <h1 class="auth-title">用 ChatGPT Pro 沉浸阅读</h1>
+          <p class="auth-desc">
+            通过官方 OAuth 授权连接你的 ChatGPT Pro 订阅，享受原生级双语网页翻译，无需额外 API Key。
+          </p>
+
+          <div id="auth-error" class="inline-alert hidden" role="alert">
+            <span id="auth-error-text" class="alert-text"></span>
+          </div>
+
+          <button id="btn-login" class="btn btn-primary" type="button">
+            <span>使用 ChatGPT Pro 登录</span>
+          </button>
+        </div>
+
+        <div class="divider"></div>
+        <footer class="auth-footer">OAuth 2.0 + PKCE · 凭证仅存于本地浏览器</footer>
+      </section>
+
+      <!-- Signed-in View (02 · 就绪 / 03 · 翻译中 / 04 · 已完成 / 05 · 限流重试) -->
+      <section id="view-main" class="view-main hidden">
+        <div class="main-action">
+          <div id="main-error" class="inline-alert hidden" role="alert">
+            <span id="main-error-text" class="alert-text"></span>
+            <button id="btn-retry" class="alert-action" type="button">立即重试</button>
+          </div>
+
+          <button id="btn-primary-action" class="btn btn-primary" type="button">
+            <span id="btn-primary-label">翻译本页</span>
+            <span id="btn-primary-kbd" class="btn-kbd">Alt+T</span>
+          </button>
+
+          <div id="progress-track" class="progress-track hidden">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+
+          <div id="done-meta" class="done-meta hidden">
+            <span class="status-dot dot-success"></span>
+            <span id="done-meta-text">本页已完成双语对照</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="settings-list">
+          <!-- Row 1: Target Language -->
+          <div class="setting-row">
+            <label class="setting-label" for="select-lang">目标语言</label>
+            <div class="select-wrap">
+              <select id="select-lang" class="select-input">
+                <option value="zh-CN">简体中文</option>
+                <option value="zh-TW">繁體中文</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+              </select>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Row 2: GPT Model -->
+          <div class="setting-row">
+            <label class="setting-label" for="select-model">GPT 模型</label>
+            <div class="select-wrap">
+              <select id="select-model" class="select-input">
+                <option value="">加载中…</option>
+              </select>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3.5 5.25L7 8.75L10.5 5.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Row 3: Custom Shortcut Recorder -->
+          <div class="setting-row">
+            <span class="setting-label">快捷键</span>
+            <button id="btn-shortcut" class="keycap" type="button" title="点击录制新快捷键（Esc 取消）">
+              Alt + T
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
